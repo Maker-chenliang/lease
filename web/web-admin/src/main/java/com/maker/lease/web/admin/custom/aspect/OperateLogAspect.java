@@ -12,12 +12,14 @@ import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 
 @Slf4j
 @Aspect
+@Order(2) //第2层，捕获日志
 @Component
 public class OperateLogAspect {
     @Autowired
@@ -49,10 +51,15 @@ public class OperateLogAspect {
             operateLog.setUsername(loginUser.getUsername());
         }
 
+        String qs = request.getQueryString();
+
+
         operateLog.setOperateTime(LocalDateTime.now());
         operateLog.setClassName(joinPoint.getTarget().getClass().getName());
         operateLog.setMethodName(joinPoint.getSignature().getName());
         operateLog.setMethodParams(toJson(joinPoint.getArgs()));
+        operateLog.setRequestUrl(qs == null ? request.getRequestURI() // 加上？xxx=x
+                : request.getRequestURI() + "?" + qs);
 
         try {
             // 执行原来的 Controller 方法

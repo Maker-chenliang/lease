@@ -51,6 +51,11 @@ public class OperateLog {
     private String methodParams;
 
     /**
+     * 请求url
+     */
+    private String requestUrl;
+
+    /**
      * 返回值
      */
     private String returnValue;
